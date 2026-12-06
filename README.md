@@ -1,6 +1,6 @@
 # FlightInsight — Flight Delay Prediction
 
-A full-stack machine learning teaching application that predicts whether a flight will arrive at least 15 minutes late. The Angular interface is hosted on GitHub Pages and sends prediction requests to a Flask API deployed on Vercel.
+A full-stack machine learning teaching application that predicts whether a flight will arrive at least 15 minutes late. The Angular interface is hosted on GitHub Pages and sends prediction requests to a Flask API deployed on Vercel. The full stack can also be run locally with Docker Compose.
 
 ## Links
 
@@ -8,6 +8,7 @@ A full-stack machine learning teaching application that predicts whether a fligh
 - [Backend health endpoint](https://flight-delay-fullstack.vercel.app/health)
 - [Repository](https://github.com/intizarhussainn14-byte/flight-delay-fullstack)
 - [CI and deployment runs](https://github.com/intizarhussainn14-byte/flight-delay-fullstack/actions)
+- Docker setup: `compose.yaml`, `backend/Dockerfile`, `frontend/Dockerfile`
 
 ## Deployment and demonstration
 
@@ -113,8 +114,10 @@ Verified development environment:
 | Node.js | 24.22.0 |
 | npm | 11.19.1 |
 | Angular | 22 |
+| Docker Engine | 29.9.3 |
+| Docker Compose | 5.7.1 |
 
-Backend dependencies are declared in `backend/requirements.txt`. Frontend dependencies are recorded in `frontend/package-lock.json`. The backend Python version is configured in `backend/.python-version`.
+Backend runtime dependencies are declared in `backend/requirements.txt`; `backend/requirements-dev.txt` adds pytest for testing. Frontend dependencies are recorded in `frontend/package-lock.json`. The backend Python version is configured in `backend/.python-version`.
 
 ## Installation on Windows
 
@@ -125,7 +128,7 @@ git clone https://github.com/intizarhussainn14-byte/flight-delay-fullstack.git
 cd flight-delay-fullstack
 py -3.12 -m venv .venv
 .venv\Scripts\activate.bat
-python -m pip install -r backend\requirements.txt
+python -m pip install -r backend\requirements-dev.txt
 cd frontend
 npm ci
 cd ..
@@ -135,26 +138,14 @@ In PowerShell, activate the environment using `.\.venv\Scripts\Activate.ps1`.
 
 ## Run locally
 
-### Current frontend configuration: hosted backend
+The frontend reads its API address from `frontend/src/environments/`:
 
-`frontend/src/app/prediction.service.ts` currently sends requests directly to:
+| Build | File | API address |
+| --- | --- | --- |
+| Development (`ng serve`, local or Docker) | `environment.development.ts` | `/api`, forwarded by the dev-server proxy |
+| Production (`ng build`, GitHub Pages) | `environment.ts` | `https://flight-delay-fullstack.vercel.app` |
 
-```text
-https://flight-delay-fullstack.vercel.app/predict
-```
-
-To run the Angular interface locally using that hosted backend:
-
-```bat
-cd frontend
-npx ng serve --open
-```
-
-Open `http://localhost:4200`, select **Load sample**, then **Analyze Flight**. Internet access and availability of the hosted API are required. The backend CORS configuration includes the local Angular origins.
-
-### Run both frontend and backend locally
-
-For a fully local setup, first change the request URL in `frontend/src/app/prediction.service.ts` from the hosted URL to `/api/predict`. This is a local development change; restore the hosted URL before publishing the frontend to GitHub Pages.
+No code changes are needed to switch between them.
 
 Terminal 1, from the repository root:
 
@@ -169,10 +160,39 @@ Terminal 2, from the repository root:
 
 ```bat
 cd frontend
-npx ng serve --open --proxy-config proxy.conf.cjs
+npx ng serve --open
 ```
 
-The development proxy forwards `/api/predict` to Flask `/predict`. It is used only when the frontend service calls the relative `/api/predict` URL.
+Open `http://localhost:4200`, select **Load sample**, then **Analyze Flight**. `angular.json` loads `proxy.conf.cjs`, which forwards `/api/*` to Flask at `http://127.0.0.1:5000` (or to `API_TARGET` when that variable is set).
+
+## Run with Docker Compose
+
+Requires Docker Desktop with the engine running. From the repository root:
+
+```bat
+docker compose up --build
+```
+
+| Service | Container | Image base | URL |
+| --- | --- | --- | --- |
+| Flask API (Gunicorn) | `flight-backend` | `python:3.12-slim` | `http://localhost:5000/health` |
+| Angular dev server | `flight-frontend` | `node:24-alpine` | `http://localhost:4200` |
+
+- The backend image contains only `app.py`, the runtime dependencies, and the packaged model. It runs Gunicorn as a non-root user.
+- The backend health check calls `/health`; the frontend starts only after the backend is healthy.
+- Inside the frontend container, the dev-server proxy forwards `/api` to `http://backend:5000` (the Compose service name), so the browser only talks to port 4200.
+- `.dockerignore` files keep virtual environments, `node_modules`, build output, caches, tests, and `.env` files out of the build context.
+
+Useful commands:
+
+| Command | Purpose |
+| --- | --- |
+| `docker compose up -d` | Start in the background |
+| `docker compose ps` | Show container status and health |
+| `docker compose logs -f` | Follow logs |
+| `docker compose down` | Stop and remove containers and network |
+
+The frontend container runs the Angular development server. It is meant for local reproduction, not production hosting.
 
 ## API
 
@@ -191,7 +211,7 @@ Example hosted request from the repository root:
 curl.exe -i -X POST "https://flight-delay-fullstack.vercel.app/predict" -H "Content-Type: application/json" --data-binary "@backend/test_payload.json"
 ```
 
-Example local request while Flask is running:
+Example local request while Flask (or the Docker backend) is running:
 
 ```bat
 curl.exe --noproxy "*" -i -X POST "http://127.0.0.1:5000/predict" -H "Content-Type: application/json" --data-binary "@backend/test_payload.json"
@@ -239,7 +259,15 @@ Browser output: `frontend/dist/frontend/browser`.
 
 ### GitHub Actions CI
 
-`.github/workflows/ci.yml` installs Python dependencies, checks dependency compatibility, runs the eight model-backed API tests on Linux, installs frontend dependencies with `npm ci`, builds Angular, and uploads the `angular-build` artifact.
+`.github/workflows/ci.yml` runs on every push and pull request to `main`, with three jobs:
+
+| Job | What it does |
+| --- | --- |
+| Backend API tests | Installs `requirements-dev.txt`, checks dependency compatibility, runs the eight model-backed API tests on Linux |
+| Angular production build | Installs frontend dependencies with `npm ci`, builds Angular, uploads the `angular-build` artifact |
+| Docker Compose build and smoke test | Builds both images with `docker compose build`, starts the stack, waits for the backend health check, and sends the sample prediction to the backend directly and through the frontend proxy |
+
+A passing Docker job shows that the images build and answer the sample request on a clean Linux runner. It is not evidence of model accuracy, production readiness, or continuous deployment.
 
 ### GitHub Pages frontend
 
@@ -251,11 +279,11 @@ The Pages workflow runs separately from CI; it is not gated on CI success. Check
 
 The Vercel project uses the `backend` root directory and serves the Flask application from `app.py`. The packaged model is included under `backend/models/`. Backend deployments are managed separately from the GitHub Pages workflow.
 
-The frontend uses the hosted `/predict` endpoint. If the backend domain changes, update `prediction.service.ts` and redeploy the frontend. If the frontend origin changes, update the backend CORS allowlist and redeploy the backend.
+The production frontend uses the hosted `/predict` endpoint. If the backend domain changes, update `frontend/src/environments/environment.ts` and redeploy the frontend. If the frontend origin changes, update the backend CORS allowlist and redeploy the backend.
 
 ## Training and preparation scripts
 
-`src/` contains dataset inspection, preparation, training, and original model-testing scripts. Re-running training requires the source dataset under `data/` and an existing `models/` output folder.
+`src/` contains dataset inspection, preparation, training, and original model-testing scripts. Re-running training requires the source dataset under `data/` and an existing `models/` output folder. Training dependencies are listed in `requirements-training.txt`.
 
 Some development utilities require files intentionally excluded from the repository:
 
@@ -266,7 +294,7 @@ Some development utilities require files intentionally excluded from the reposit
 | `backend/test_pipeline.py` | Original `models/flight_delay_model.pkl` |
 | `src/test_model.py` | Original model and sample CSV |
 
-These files remain in the original training workspace. They are not needed to run Flask, the Angular form, or the eight backend API tests because the packaged bundle and sample JSON are included.
+These files remain in the original training workspace. They are not needed to run Flask, the Angular form, Docker Compose, or the eight backend API tests because the packaged bundle and sample JSON are included.
 
 ## Limitations
 
@@ -278,4 +306,4 @@ These files remain in the original training workspace. They are not needed to ru
 - The form requires 41 mutually consistent features; validation does not enforce all domain rules.
 - Model comparison used one stratified random split, rather than an independent chronological final evaluation.
 - Public predictions depend on the hosted API’s availability and hosting resource limits.
-
+- The Docker frontend uses the Angular development server; Docker images are built in CI but not published to a registry or deployed.
