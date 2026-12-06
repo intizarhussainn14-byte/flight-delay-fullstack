@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../environments/environment';
 
 export interface PredictionResponse {
   prediction: number;
@@ -16,7 +17,7 @@ export class PredictionService {
 
   predict(payload: Record<string, string | number>) {
     return this.http.post<PredictionResponse>(
-      'https://flight-delay-fullstack.vercel.app/predict',
+      `${environment.apiUrl}/predict`,
       payload
     );
   }

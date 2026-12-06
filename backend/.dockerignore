@@ -1,0 +1,14 @@
+venv
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+test_*.py
+test_payload.json
+make_payload.py
+package_model.py
+generate_frontend_schema.py
+.env
+.env.*
+.git

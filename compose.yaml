@@ -1,0 +1,19 @@
+services:
+  backend:
+    build: ./backend
+    container_name: flight-backend
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: flight-frontend
+    ports:
+      - "4200:4200"
+    environment:
+      # The Angular dev-server proxy forwards /api to this address.
+      API_TARGET: http://backend:5000
+    depends_on:
+      backend:
+        # Wait until the backend health check passes, not just until it starts.
+        condition: service_healthy
