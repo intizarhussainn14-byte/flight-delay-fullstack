@@ -1,0 +1,134 @@
+- name: Create the application folder
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0775"
+
+- name: Find files that differ from the server
+  ansible.posix.synchronize: &sync
+    src: "{{ app_source }}/"
+    dest: "{{ app_dir }}/"
+    # Compare contents, not dates. Files are never deleted from the server.
+    archive: false
+    recursive: true
+    checksum: true
+    perms: true
+    delete: false
+    verify_host: true
+    use_ssh_args: true
+    rsync_opts:
+      - --chmod=D775,F644
+      # Never upload local-only or private files.
+      - --exclude=.env
+      - --exclude=.env.*
+      - --exclude=*.pem
+      - --exclude=*.key
+      - --exclude=*.log
+      - --exclude=.git
+      - --exclude=.venv
+      - --exclude=venv
+      - --exclude=.vscode
+      - --exclude=__pycache__
+      - --exclude=.pytest_cache
+      - --exclude=node_modules
+      - --exclude=.angular
+      - --exclude=/frontend/dist
+      # Upload only the application.
+      - --include=/compose.yaml
+      - --include=/compose.aws.yaml
+      - --include=/backend/***
+      - --include=/gateway/***
+      - --include=/frontend/***
+      - --exclude=*
+  become: false
+  check_mode: true
+  register: app_diff
+
+# This marker stays until the deployment succeeds, so an interrupted run is finished by the next one.
+- name: Look for an unfinished deployment
+  ansible.builtin.stat:
+    path: "{{ app_dir }}/.deploy-pending"
+  register: app_pending
+
+- name: Back up and mark the deployment before changing files # noqa: no-handler
+  when: app_diff is changed
+  become: false
+  block:
+    - name: Create the backup folder
+      ansible.builtin.file:
+        path: "{{ app_backup_dir }}"
+        state: directory
+        mode: "0700"
+
+    # Models are left out: they are large and the preflight checks stop them from changing.
+    - name: Back up the current application files # noqa: command-instead-of-module
+      ansible.builtin.command:
+        cmd: >-
+          tar -czf {{ app_backup_dir }}/{{ now(utc=true, fmt='%Y%m%dT%H%M%SZ') }}.tar.gz
+          --exclude=*.joblib -C {{ app_dir }} .
+      changed_when: true
+
+    - name: Mark the deployment as started
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/.deploy-pending"
+        content: ""
+        mode: "0644"
+
+- name: Upload the application files # noqa: no-handler
+  ansible.posix.synchronize: *sync
+  become: false
+  when: app_diff is changed
+
+- name: Tell Compose which files to use on this server
+  ansible.builtin.copy:
+    dest: "{{ app_dir }}/.env"
+    content: "COMPOSE_FILE={{ app_compose_files | join(':') }}\n"
+    mode: "0664"
+    backup: true
+  become: false
+
+- name: Read the combined Compose configuration
+  ansible.builtin.command:
+    cmd: docker compose config --format json
+    chdir: "{{ app_dir }}"
+  register: app_config
+  check_mode: false
+  changed_when: false
+
+- name: Stop unless only the frontend is published
+  ansible.builtin.assert:
+    that:
+      - app_services_config.keys() | sort == app_services | sort
+      - app_services_config.backend.ports | default([], true) | length == 0
+      - app_services_config.gateway.ports | default([], true) | length == 0
+      - app_services_config.frontend.ports | map(attribute='published') | map('int') | list == [app_public_port]
+    success_msg: "Only port {{ app_public_port }} is published"
+  vars:
+    app_services_config: "{{ (app_config.stdout | from_json).services }}"
+
+- name: Build the images
+  ansible.builtin.command:
+    cmd: "docker compose --progress plain build {{ item }}"
+    chdir: "{{ app_dir }}"
+  loop: "{{ app_services }}"
+  when: app_diff is changed or app_pending.stat.exists or app_force_build | bool
+  changed_when: true
+
+# Containers are only recreated if their image or settings changed.
+- name: Start the application and wait until it is healthy
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    project_name: "{{ app_project }}"
+    files: "{{ app_compose_files }}"
+    build: never
+    pull: never
+    remove_orphans: false
+    wait: true
+    wait_timeout: 180
+
+- name: Mark the deployment as finished
+  ansible.builtin.file:
+    path: "{{ app_dir }}/.deploy-pending"
+    state: absent

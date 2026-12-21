@@ -1,59 +1,61 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.3.
+The Angular 22 interface for FlightInsight. It has two forms: the original 41-feature prediction and the **Research models** section with four models.
 
-## Development server
+## Structure
 
-To start a local development server, run:
+| Path | Purpose |
+| --- | --- |
+| `src/app/app.*` | Page and original prediction form |
+| `src/app/prediction.service.ts` | Calls the original `/predict` |
+| `src/app/research-prediction.*` | Research models form and results |
+| `src/app/research.service.ts` | Calls `/research/health` and `/research/predict` |
+| `src/app/feature-schema.ts` | Fields and options of the forms |
+| `src/environments/` | API addresses for each build |
+| `proxy.conf.cjs` | Development proxy |
+| `Dockerfile`, `nginx.conf.template` | Production image and Nginx configuration |
 
-```bash
-ng serve
+The available models and their thresholds come from the API. They are not stored in the frontend.
+
+## Local setup
+
+Requires Node.js 24. Run in this folder:
+
+```powershell
+npm ci
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200`. For predictions, also start Flask and the PHP gateway as described in the [main README](../README.md#run-locally).
 
-## Code scaffolding
+## Gateway and proxy
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The development server forwards API requests, so the browser uses only one address:
 
-```bash
-ng generate component component-name
+| Request | Forwarded to | Variable to change it |
+| --- | --- | --- |
+| `/research/*` | PHP gateway, `http://127.0.0.1:8000` | `GATEWAY_TARGET` |
+| `/api/*` | Flask, `http://127.0.0.1:5000` | `API_TARGET` |
+
+If the gateway or Flask is not running, the research section shows that the models are unavailable. Start the service and select **Try again**.
+
+## Docker
+
+The image builds Angular with `--configuration production,docker` and serves it with Nginx, which sends `/research/*` and `/predict` to the PHP gateway. From the repository root:
+
+```powershell
+docker compose up --build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Unit tests and production build
 
-```bash
-ng generate --help
+```powershell
+npm test -- --watch=false
+npm run build
 ```
 
-## Building
+The build goes to `dist/frontend/browser`. A plain `npm run build` is the GitHub Pages version, which sends the original form to the Vercel API and has no gateway.
 
-To build the project run:
+## End-to-end tests
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+These are in the separate `e2e/` folder and use Playwright with the installed Chrome. See the [main README](../README.md#end-to-end-tests).

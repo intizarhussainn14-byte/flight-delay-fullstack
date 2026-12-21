@@ -7,11 +7,12 @@ import {
   PredictionService,
   PredictionResponse,
 } from './prediction.service';
+import { ResearchPrediction } from './research-prediction';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, ResearchPrediction],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

@@ -1,0 +1,62 @@
+# Read-only checks of the running application, also in check mode.
+- name: Read the container status
+  ansible.builtin.command:
+    cmd: docker compose ps --format json
+    chdir: "{{ app_dir }}"
+  register: verify_ps
+  check_mode: false
+  changed_when: false
+
+- name: Check that all containers are healthy
+  ansible.builtin.assert:
+    that:
+      - verify_containers | map(attribute='Service') | sort == app_services | sort
+      - verify_containers | map(attribute='Health') | unique | list == ['healthy']
+    success_msg: "{{ verify_containers | map(attribute='Service') | sort | join(', ') }}: healthy"
+  vars:
+    verify_containers: "{{ verify_ps.stdout_lines | map('from_json') | list }}"
+
+- name: Check the model files inside the backend container
+  ansible.builtin.command:
+    cmd: docker compose exec -T backend sha256sum --check --quiet -
+    chdir: "{{ app_dir }}"
+    stdin: "{% for file, hash in app_model_hashes.items() %}{{ hash }}  {{ file }}\n{% endfor %}"
+  check_mode: false
+  changed_when: false
+
+- name: Check the website from outside
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ app_public_port }}/"
+    return_content: true
+  register: verify_page
+  failed_when: verify_page.status != 200 or '<app-root' not in verify_page.content
+  retries: 3
+  delay: 5
+  until: verify_page is succeeded
+  check_mode: false
+  delegate_to: localhost
+  become: false
+
+- name: Check the whole request path, from Nginx through PHP to Flask
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ app_public_port }}/research/health"
+  register: verify_health
+  failed_when: verify_health.status != 200 or verify_health.json.status != 'ok' or verify_health.json.models | length != 4
+  retries: 3
+  delay: 5
+  until: verify_health is succeeded
+  check_mode: false
+  delegate_to: localhost
+  become: false
+
+- name: Check that Flask and the gateway cannot be reached from outside
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: "{{ item }}"
+    state: stopped
+    connect_timeout: 5
+    timeout: 10
+  loop: "{{ app_closed_ports }}"
+  check_mode: false
+  delegate_to: localhost
+  become: false

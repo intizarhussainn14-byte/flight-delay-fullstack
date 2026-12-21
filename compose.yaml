@@ -1,19 +1,31 @@
 services:
+  # Flask API with all models. Internal only: reach it through the gateway.
   backend:
     build: ./backend
     container_name: flight-backend
-    ports:
-      - "5000:5000"
 
+  # PHP gateway in front of Flask.
+  gateway:
+    build: ./gateway
+    container_name: flight-gateway
+    ports:
+      - "${GATEWAY_PORT:-8000}:80"
+    environment:
+      FLASK_API_URL: http://backend:5000
+      FLASK_TIMEOUT_SECONDS: ${FLASK_TIMEOUT_SECONDS:-30}
+    depends_on:
+      backend:
+        # Wait until the health check passes, not just until it starts.
+        condition: service_healthy
+
+  # Angular production build. Nginx forwards API calls to the gateway.
   frontend:
     build: ./frontend
     container_name: flight-frontend
     ports:
-      - "4200:4200"
+      - "${FRONTEND_PORT:-4200}:80"
     environment:
-      # The Angular dev-server proxy forwards /api to this address.
-      API_TARGET: http://backend:5000
+      GATEWAY_URL: http://gateway
     depends_on:
-      backend:
-        # Wait until the backend health check passes, not just until it starts.
+      gateway:
         condition: service_healthy

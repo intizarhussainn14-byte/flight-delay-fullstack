@@ -1,0 +1,23 @@
+# Server settings, used together with the main file:
+#   docker compose -f compose.yaml -f compose.aws.yaml up -d
+# Only the frontend is published (port 80). "!reset" needs Compose 2.24 or newer.
+x-server: &server
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  backend:
+    <<: *server
+
+  gateway:
+    <<: *server
+    ports: !reset []
+
+  frontend:
+    <<: *server
+    ports: !override
+      - "80:80"

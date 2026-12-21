@@ -1,0 +1,52 @@
+Test:        PHP gateway tests including a running local Flask API
+Started:     2026-12-21 17:50:25 UTC
+Duration:    12 s
+Folder:      repository root
+Command:     php gateway/tests/run.php http://127.0.0.1:5000
+Exit status: 0
+
+----- output -----
+ok    health is forwarded
+ok    responses are JSON
+ok    prediction is forwarded
+ok    request body is unchanged
+ok    JSON content type is sent
+ok    Flask 400 is passed through
+ok    Flask 500 is passed through
+ok    Flask 503 is passed through
+ok    Flask error details are kept
+ok    unexpected Flask response (html) gives 502
+ok    unexpected Flask response (incomplete) gives 502
+ok    unexpected Flask response (redirect) gives 502
+ok    empty body gives 400
+ok    malformed JSON gives 400
+ok    JSON list gives 400
+ok    missing model gives 400
+ok    empty model gives 400
+ok    non-string model gives 400
+ok    missing features gives 400
+ok    features as list gives 400
+ok    wrong content type gives 415
+ok    oversized body gives 413
+ok    original prediction is forwarded
+ok    original prediction needs a JSON object
+ok    GET on predict gives 405
+ok    POST on health gives 405
+ok    / gives 404
+ok    /health gives 404
+ok    /src/Gateway.php gives 404
+ok    incomplete health response gives 502
+ok    slow Flask gives 504
+ok    unavailable Flask gives 503
+ok    bad configuration (file:///etc/passwd, 30) gives 500
+ok    bad configuration (http://127.0.0.1:52833, soon) gives 500
+ok    live: original prediction matches Flask
+ok    live: four models listed
+ok    live: model_a_baseline matches Flask and its threshold
+ok    live: model_a_severity_weighted matches Flask and its threshold
+ok    live: model_b_baseline matches Flask and its threshold
+ok    live: model_b_severity_weighted matches Flask and its threshold
+ok    live: unknown model rejected by Flask
+ok    live: ArrDelay rejected by Flask
+
+42 passed, 0 failed

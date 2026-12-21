@@ -1,0 +1,29 @@
+# The Nginx image fills in ${...} from the container environment at startup.
+server {
+    listen 80;
+    server_tokens off;
+    root /usr/share/nginx/html;
+
+    gzip on;
+    gzip_types text/css application/javascript;
+
+    # Look the gateway up per request, so Nginx survives gateway restarts.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+    set $gateway_url ${GATEWAY_URL};
+    # Fail quickly with an error page if the gateway is down.
+    proxy_connect_timeout 5s;
+
+    location /research/ {
+        proxy_pass $gateway_url;
+    }
+
+    location = /predict {
+        proxy_pass $gateway_url;
+    }
+
+    location / {
+        # Built file names contain a hash, but index.html must stay fresh.
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ =404;
+    }
+}

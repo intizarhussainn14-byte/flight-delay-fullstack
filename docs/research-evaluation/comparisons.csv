@@ -1,0 +1,19 @@
+comparison,target_threshold_minutes,baseline_experiment,proposed_experiment,metric,baseline_value,proposed_value,improvement,false_positive_rate_direction
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,accuracy,0.6454465572028486,0.6196702802668819,-0.025776276935966735,
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,precision,0.37764899122942946,0.3574066829290744,-0.02024230830035506,
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,recall,0.613432941010642,0.6254643939470214,0.012031452936379305,
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,f1,0.4674938041418257,0.4548819465546846,-0.012611857587141062,
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,pr_auc,0.41375091308356243,0.38027442686333895,-0.03347648622022348,
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,roc_auc,0.6820834603291552,0.6586073682735584,-0.023476092055596864,
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,false_positive_rate,0.3436700997052995,0.3822994855576206,0.03862938585232112,negative is improvement
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,severe_120_plus_recall,0.6057859881491809,0.6391774137330081,0.03339142558382713,
+Model A: baseline vs severity weighted,15,model_a_baseline,model_a_severity_weighted,severe_120_plus_f1,0.7545040156283915,0.7798758186612231,0.025371803032831597,
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,accuracy,0.7450317254345005,0.7583451686403532,0.013313443205852704,
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,precision,0.2207644855695087,0.21454928835002635,-0.006215197219482355,
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,recall,0.4080174274196832,0.3480190561504947,-0.0599983712691885,
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,f1,0.286508742083518,0.26545127026523385,-0.021057471818284157,
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,pr_auc,0.20866854173081634,0.19743711839417993,-0.011231423336636404,
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,roc_auc,0.6666103264711313,0.6482969046295753,-0.018313421841555932,
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,false_positive_rate,0.20661806370959734,0.18278684215138186,-0.023831221558215487,negative is improvement
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,severe_120_plus_recall,0.392401533635413,0.34248867201115374,-0.049912861624259286,
+Model B: baseline vs severity weighted,45,model_b_baseline,model_b_severity_weighted,severe_120_plus_f1,0.5636327225393011,0.5102295150067504,-0.05340320753255068,

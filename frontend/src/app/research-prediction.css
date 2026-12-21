@@ -1,0 +1,30 @@
+/* Loaded after app.css, which provides the shared card, grid and form styles. */
+:host { min-height: 0; padding: 40px 0; }
+
+.model-select { margin: 24px 0; }
+
+select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #d4deeb;
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: #fcfdff;
+  color: #17324e;
+  font: inherit;
+  font-size: 13px;
+}
+select:focus { outline: 3px solid #e4eeff; border-color: #3579e8; }
+
+.service-notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 24px 0 0;
+}
+.unknown { margin: 20px 0 0; }
+
+input[aria-invalid='true'] { border-color: #c23b3b; }
+.field-error, .submit-row .field-error { color: #a02727; }

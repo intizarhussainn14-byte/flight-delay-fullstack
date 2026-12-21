@@ -1,0 +1,3 @@
+# The research models are too large for Vercel; they run in Docker/AWS only.
+# Vercel matches these paths from the repository root, so keep the leading "**/".
+**/models/research/

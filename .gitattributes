@@ -1,0 +1,9 @@
+# Research artifacts are verified by SHA-256: never convert their line endings.
+backend/models/research/** -text
+
+# Linux containers read these files, so keep Linux line endings.
+ansible/** text eol=lf
+
+# Exact copies and recorded outputs: keep every byte.
+docs/research-evaluation/** -text
+docs/evidence/*.txt -text

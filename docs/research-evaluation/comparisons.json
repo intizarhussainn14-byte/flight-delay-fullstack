@@ -1,0 +1,296 @@
+{
+  "model_a": {
+    "comparison": "Model A: baseline vs severity weighted",
+    "baseline_experiment": "model_a_baseline",
+    "proposed_experiment": "model_a_severity_weighted",
+    "target_threshold_minutes": 15,
+    "metric_differences": {
+      "accuracy": -0.025776276935966735,
+      "precision": -0.02024230830035506,
+      "recall": 0.012031452936379305,
+      "f1": -0.012611857587141062,
+      "pr_auc": -0.03347648622022348,
+      "roc_auc": -0.023476092055596864,
+      "false_positive_rate": 0.03862938585232112,
+      "severe_120_plus_recall": 0.03339142558382713,
+      "severe_120_plus_f1": 0.025371803032831597
+    },
+    "baseline": {
+      "experiment_id": "model_a_baseline",
+      "target_threshold_minutes": 15,
+      "model_type": "baseline",
+      "severity_weighted": false,
+      "decision_threshold": 0.5082978151728585,
+      "test_record_count": 391484,
+      "model_artifact": "model_a_baseline/model.joblib",
+      "model_artifact_sha256": "e34b116543be78bcd7b5205480622b09112e4d6177153c12fabf3c6c99cd823d",
+      "threshold_artifact": "model_a_baseline/threshold.json",
+      "threshold_artifact_sha256": "04d60ae73c4a5ccedf71f0a1372c277ea5867074c3d94f306e2a567330e322fd",
+      "overall_metrics": {
+        "accuracy": 0.6454465572028486,
+        "precision": 0.37764899122942946,
+        "recall": 0.613432941010642,
+        "f1": 0.4674938041418257,
+        "false_positive_rate": 0.3436700997052995,
+        "pr_auc": 0.41375091308356243,
+        "roc_auc": 0.6820834603291552,
+        "true_positives": 60928,
+        "true_negatives": 191754,
+        "false_positives": 100407,
+        "false_negatives": 38395,
+        "decision_threshold": 0.5082978151728585,
+        "test_record_count": 391484
+      },
+      "severity_subgroups": [
+        {
+          "group": "on_time_below_15",
+          "row_count": 292161,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_negative_count": 0,
+          "false_positive_count": 100407
+        },
+        {
+          "group": "moderate_15_to_45",
+          "row_count": 50205,
+          "precision": 1.0,
+          "recall": 0.5890648341798626,
+          "f1": 0.7413981122851878,
+          "false_negative_count": 20631,
+          "false_positive_count": 0
+        },
+        {
+          "group": "significant_45_to_120",
+          "row_count": 34773,
+          "precision": 1.0,
+          "recall": 0.6517700514767204,
+          "f1": 0.7891777077493601,
+          "false_negative_count": 12109,
+          "false_positive_count": 0
+        },
+        {
+          "group": "severe_120_plus",
+          "row_count": 14345,
+          "precision": 1.0,
+          "recall": 0.6057859881491809,
+          "f1": 0.7545040156283915,
+          "false_negative_count": 5655,
+          "false_positive_count": 0
+        }
+      ]
+    },
+    "proposed": {
+      "experiment_id": "model_a_severity_weighted",
+      "target_threshold_minutes": 15,
+      "model_type": "proposed",
+      "severity_weighted": true,
+      "decision_threshold": 0.476401507549395,
+      "test_record_count": 391484,
+      "model_artifact": "model_a_severity_weighted/model.joblib",
+      "model_artifact_sha256": "47b4d59f64a0b11a42347a2ea1a474d2a56089f4d2720c5f4a9f95e10ebf75be",
+      "threshold_artifact": "model_a_severity_weighted/threshold.json",
+      "threshold_artifact_sha256": "a9e1511e7a70abbbd1534a6e461df9ebab406b01f30cd7bf0677e42949451b13",
+      "overall_metrics": {
+        "accuracy": 0.6196702802668819,
+        "precision": 0.3574066829290744,
+        "recall": 0.6254643939470214,
+        "f1": 0.4548819465546846,
+        "false_positive_rate": 0.3822994855576206,
+        "pr_auc": 0.38027442686333895,
+        "roc_auc": 0.6586073682735584,
+        "true_positives": 62123,
+        "true_negatives": 180468,
+        "false_positives": 111693,
+        "false_negatives": 37200,
+        "decision_threshold": 0.476401507549395,
+        "test_record_count": 391484
+      },
+      "severity_subgroups": [
+        {
+          "group": "on_time_below_15",
+          "row_count": 292161,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_negative_count": 0,
+          "false_positive_count": 111693
+        },
+        {
+          "group": "moderate_15_to_45",
+          "row_count": 50205,
+          "precision": 1.0,
+          "recall": 0.5888656508315905,
+          "f1": 0.7412403314570823,
+          "false_negative_count": 20641,
+          "false_positive_count": 0
+        },
+        {
+          "group": "significant_45_to_120",
+          "row_count": 34773,
+          "precision": 1.0,
+          "recall": 0.6726483190981508,
+          "f1": 0.8042913879958049,
+          "false_negative_count": 11383,
+          "false_positive_count": 0
+        },
+        {
+          "group": "severe_120_plus",
+          "row_count": 14345,
+          "precision": 1.0,
+          "recall": 0.6391774137330081,
+          "f1": 0.7798758186612231,
+          "false_negative_count": 5176,
+          "false_positive_count": 0
+        }
+      ]
+    }
+  },
+  "model_b": {
+    "comparison": "Model B: baseline vs severity weighted",
+    "baseline_experiment": "model_b_baseline",
+    "proposed_experiment": "model_b_severity_weighted",
+    "target_threshold_minutes": 45,
+    "metric_differences": {
+      "accuracy": 0.013313443205852704,
+      "precision": -0.006215197219482355,
+      "recall": -0.0599983712691885,
+      "f1": -0.021057471818284157,
+      "pr_auc": -0.011231423336636404,
+      "roc_auc": -0.018313421841555932,
+      "false_positive_rate": -0.023831221558215487,
+      "severe_120_plus_recall": -0.049912861624259286,
+      "severe_120_plus_f1": -0.05340320753255068
+    },
+    "baseline": {
+      "experiment_id": "model_b_baseline",
+      "target_threshold_minutes": 45,
+      "model_type": "baseline",
+      "severity_weighted": false,
+      "decision_threshold": 0.5692213446631238,
+      "test_record_count": 391484,
+      "model_artifact": "model_b_baseline/model.joblib",
+      "model_artifact_sha256": "7c55246ab644e86d303944311f2da0b790decbbbf80bf298ce9ed09814879373",
+      "threshold_artifact": "model_b_baseline/threshold.json",
+      "threshold_artifact_sha256": "ffda49c0ff51bcba8b527be620bd29da942379aaf71ba7f8e38ddc51c103a921",
+      "overall_metrics": {
+        "accuracy": 0.7450317254345005,
+        "precision": 0.2207644855695087,
+        "recall": 0.4080174274196832,
+        "f1": 0.286508742083518,
+        "false_positive_rate": 0.20661806370959734,
+        "pr_auc": 0.20866854173081634,
+        "roc_auc": 0.6666103264711313,
+        "true_positives": 20041,
+        "true_negatives": 271627,
+        "false_positives": 70739,
+        "false_negatives": 29077,
+        "decision_threshold": 0.5692213446631238,
+        "test_record_count": 391484
+      },
+      "severity_subgroups": [
+        {
+          "group": "on_time_below_15",
+          "row_count": 292161,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_negative_count": 0,
+          "false_positive_count": 53662
+        },
+        {
+          "group": "moderate_15_to_45",
+          "row_count": 50205,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_negative_count": 0,
+          "false_positive_count": 17077
+        },
+        {
+          "group": "significant_45_to_120",
+          "row_count": 34773,
+          "precision": 1.0,
+          "recall": 0.41445949443533775,
+          "f1": 0.5860323269289418,
+          "false_negative_count": 20361,
+          "false_positive_count": 0
+        },
+        {
+          "group": "severe_120_plus",
+          "row_count": 14345,
+          "precision": 1.0,
+          "recall": 0.392401533635413,
+          "f1": 0.5636327225393011,
+          "false_negative_count": 8716,
+          "false_positive_count": 0
+        }
+      ]
+    },
+    "proposed": {
+      "experiment_id": "model_b_severity_weighted",
+      "target_threshold_minutes": 45,
+      "model_type": "proposed",
+      "severity_weighted": true,
+      "decision_threshold": 0.5618859922063052,
+      "test_record_count": 391484,
+      "model_artifact": "model_b_severity_weighted/model.joblib",
+      "model_artifact_sha256": "4d47f1faba2070e97da9e1c412bc10df33d3219d03e0d7dcaafa8b983e430e65",
+      "threshold_artifact": "model_b_severity_weighted/threshold.json",
+      "threshold_artifact_sha256": "12545203c6fa5d4e53c750175d4d44a139b4be86b7f124d08f5b3d762567369b",
+      "overall_metrics": {
+        "accuracy": 0.7583451686403532,
+        "precision": 0.21454928835002635,
+        "recall": 0.3480190561504947,
+        "f1": 0.26545127026523385,
+        "false_positive_rate": 0.18278684215138186,
+        "pr_auc": 0.19743711839417993,
+        "roc_auc": 0.6482969046295753,
+        "true_positives": 17094,
+        "true_negatives": 279786,
+        "false_positives": 62580,
+        "false_negatives": 32024,
+        "decision_threshold": 0.5618859922063052,
+        "test_record_count": 391484
+      },
+      "severity_subgroups": [
+        {
+          "group": "on_time_below_15",
+          "row_count": 292161,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_negative_count": 0,
+          "false_positive_count": 48453
+        },
+        {
+          "group": "moderate_15_to_45",
+          "row_count": 50205,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_negative_count": 0,
+          "false_positive_count": 14127
+        },
+        {
+          "group": "significant_45_to_120",
+          "row_count": 34773,
+          "precision": 1.0,
+          "recall": 0.3503005205187933,
+          "f1": 0.5188482344422201,
+          "false_negative_count": 22592,
+          "false_positive_count": 0
+        },
+        {
+          "group": "severe_120_plus",
+          "row_count": 14345,
+          "precision": 1.0,
+          "recall": 0.34248867201115374,
+          "f1": 0.5102295150067504,
+          "false_negative_count": 9432,
+          "false_positive_count": 0
+        }
+      ]
+    }
+  }
+}

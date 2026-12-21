@@ -1,0 +1,37 @@
+Test:        Read-only checks of the EC2 deployment
+Started:     2026-12-21 17:53:15 UTC
+Duration:    25 s
+Folder:      repository root
+Command:     python docs/evidence/ec2_checks.py <path to the SSH private key>
+Exit status: 0
+
+----- output -----
+PASS website 200
+PASS request path Nginx > PHP > Flask 200 34 features, 4 models
+PASS original prediction 200 probability 0.3950 class 0
+PASS model_a_baseline 200 probability 0.3815 threshold 0.5083 class 0
+PASS model_a_severity_weighted 200 probability 0.3018 threshold 0.4764 class 0
+PASS model_b_baseline 200 probability 0.3053 threshold 0.5692 class 0
+PASS model_b_severity_weighted 200 probability 0.2285 threshold 0.5619 class 0
+PASS ArrDelay rejected as a feature 400 {"error":"Input schema mismatch","extra":["ArrDelay"],"missing":[]}
+PASS port 80 open 
+PASS port 5000 not reachable from outside 
+PASS port 8000 not reachable from outside 
+PASS container flight-backend: Up 53 minutes (healthy)
+PASS container flight-frontend: Up 53 minutes (healthy)
+PASS container flight-gateway: Up 51 minutes (healthy)
+PASS three containers 
+PASS model file matches local copy ff6a4c7c2641ce3320a07b353af67a0b8f702959b5324f60828edca38f185d81  models/model_bundle.joblib
+PASS model file matches local copy e34b116543be78bcd7b5205480622b09112e4d6177153c12fabf3c6c99cd823d  models/research/model_a_baseline/model.joblib
+PASS model file matches local copy 04d60ae73c4a5ccedf71f0a1372c277ea5867074c3d94f306e2a567330e322fd  models/research/model_a_baseline/threshold.json
+PASS model file matches local copy 47b4d59f64a0b11a42347a2ea1a474d2a56089f4d2720c5f4a9f95e10ebf75be  models/research/model_a_severity_weighted/model.joblib
+PASS model file matches local copy a9e1511e7a70abbbd1534a6e461df9ebab406b01f30cd7bf0677e42949451b13  models/research/model_a_severity_weighted/threshold.json
+PASS model file matches local copy 7c55246ab644e86d303944311f2da0b790decbbbf80bf298ce9ed09814879373  models/research/model_b_baseline/model.joblib
+PASS model file matches local copy ffda49c0ff51bcba8b527be620bd29da942379aaf71ba7f8e38ddc51c103a921  models/research/model_b_baseline/threshold.json
+PASS model file matches local copy 4d47f1faba2070e97da9e1c412bc10df33d3219d03e0d7dcaafa8b983e430e65  models/research/model_b_severity_weighted/model.joblib
+PASS model file matches local copy 12545203c6fa5d4e53c750175d4d44a139b4be86b7f124d08f5b3d762567369b  models/research/model_b_severity_weighted/threshold.json
+PASS model file matches local copy 2213774f3c7f362aa5ed2377aae57d592bc0bd3eb69c7272ba49af9c2423a15d  models/research/preprocessing.json
+PASS model file matches local copy 4b529e3083b15ce202891bec7926d375bce6f653c637b6f5118ac92acc8edab2  models/research/run_manifest.json
+PASS 11 model files 
+
+failures: 0

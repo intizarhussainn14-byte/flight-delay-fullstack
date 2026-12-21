@@ -1,0 +1,111 @@
+Test:        Playwright end-to-end tests, services started locally
+Started:     2026-12-21 17:51:09 UTC
+Duration:    47 s
+Folder:      e2e
+Command:     npm test
+Exit status: 0
+
+----- output -----
+
+> test
+> playwright test
+
+[Flask] WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+[Flask]  * Running on http://127.0.0.1:5000
+[Flask] Press CTRL+C to quit
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:17] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:17 2026] PHP 8.2.12 Development Server (http://127.0.0.1:8000) started
+[Gateway] [Mon Dec 21 22:51:17 2026] 127.0.0.1:52945 Accepted
+[Gateway] [Mon Dec 21 22:51:17 2026] 127.0.0.1:52945 Closed without sending a request; it was probably just an unused speculative preconnection
+[Gateway] [Mon Dec 21 22:51:17 2026] 127.0.0.1:52945 Closing
+[Gateway without Flask] [Mon Dec 21 22:51:17 2026] PHP 8.2.12 Development Server (http://127.0.0.1:8001) started
+[Gateway without Flask] [Mon Dec 21 22:51:17 2026] 127.0.0.1:52951 Accepted
+[Gateway without Flask] [Mon Dec 21 22:51:17 2026] 127.0.0.1:52951 Closed without sending a request; it was probably just an unused speculative preconnection
+[Gateway without Flask] [Mon Dec 21 22:51:17 2026] 127.0.0.1:52951 Closing
+[Angular] (node:24020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Angular] (Use `node --trace-warnings ...` to show where the warning was created)
+[Angular] (node:612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Angular] (Use `node --trace-warnings ...` to show where the warning was created)
+[Angular] (node:612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Angular] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:19196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[Gateway] [Mon Dec 21 22:51:30 2026] 127.0.0.1:52982 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:31] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:31 2026] 127.0.0.1:52982 Closing
+  ok  1 tests\app.spec.ts:50:1 › health reaches Flask through Angular and PHP (1.0s)
+[Gateway] [Mon Dec 21 22:51:32 2026] 127.0.0.1:52991 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:32] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:32 2026] 127.0.0.1:52991 Closing
+[Gateway] [Mon Dec 21 22:51:33 2026] 127.0.0.1:52994 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:34] "POST /research/predict HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:34 2026] 127.0.0.1:52994 Closing
+  ok  2 tests\app.spec.ts:59:3 › Model A baseline predicts through the complete application (3.1s)
+[Gateway] [Mon Dec 21 22:51:35 2026] 127.0.0.1:53003 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:35] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:35 2026] 127.0.0.1:53003 Closing
+[Gateway] [Mon Dec 21 22:51:36 2026] 127.0.0.1:53006 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:36] "POST /research/predict HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:36 2026] 127.0.0.1:53006 Closing
+  ok  3 tests\app.spec.ts:59:3 › Model A severity-weighted predicts through the complete application (2.3s)
+[Gateway] [Mon Dec 21 22:51:37 2026] 127.0.0.1:53014 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:37] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:37 2026] 127.0.0.1:53014 Closing
+[Gateway] [Mon Dec 21 22:51:38 2026] 127.0.0.1:53017 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:38] "POST /research/predict HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:38 2026] 127.0.0.1:53017 Closing
+  ok  4 tests\app.spec.ts:59:3 › Model B baseline predicts through the complete application (2.3s)
+[Gateway] [Mon Dec 21 22:51:40 2026] 127.0.0.1:53026 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:40] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:40 2026] 127.0.0.1:53026 Closing
+[Gateway] [Mon Dec 21 22:51:41 2026] 127.0.0.1:53029 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:41] "POST /research/predict HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:41 2026] 127.0.0.1:53029 Closing
+  ok  5 tests\app.spec.ts:59:3 › Model B severity-weighted predicts through the complete application (2.6s)
+[Gateway] [Mon Dec 21 22:51:42 2026] 127.0.0.1:53041 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:42] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:42 2026] 127.0.0.1:53041 Closing
+  ok  6 tests\app.spec.ts:83:1 › an incomplete form is not sent (1.8s)
+[Gateway] [Mon Dec 21 22:51:43 2026] 127.0.0.1:53055 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:43] "[Flask] POST /research/predict HTTP/1.1" 400 -
+[Gateway] [Mon Dec 21 22:51:43 2026] 127.0.0.1:53055 Closing
+  ok  7 tests\app.spec.ts:114:3 › API rejects unknown model (461ms)
+[Gateway] [Mon Dec 21 22:51:44 2026] 127.0.0.1:53058 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:44] "[Flask] POST /research/predict HTTP/1.1" 400 -
+[Gateway] [Mon Dec 21 22:51:44 2026] 127.0.0.1:53058 Closing
+  ok  8 tests\app.spec.ts:114:3 › API rejects missing feature (400ms)
+[Gateway] [Mon Dec 21 22:51:44 2026] 127.0.0.1:53061 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:44] "POST /research/predict HTTP/1.1" 400 -
+[Gateway] [Mon Dec 21 22:51:44 2026] 127.0.0.1:53061 Closing
+  ok  9 tests\app.spec.ts:114:3 › API rejects ArrDelay as a feature (436ms)
+[Gateway] [Mon Dec 21 22:51:45 2026] 127.0.0.1:53064 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:45] "POST /research/predict HTTP/1.1[Flask] " 400 -
+[Gateway] [Mon Dec 21 22:51:45 2026] 127.0.0.1:53064 Closing
+  ok 10 tests\app.spec.ts:114:3 › API rejects wrong value type (456ms)
+[Gateway] [Mon Dec 21 22:51:45 2026] 127.0.0.1:53067 Accepted
+[Gateway] [Mon Dec 21 22:51:45 2026] 127.0.0.1:53067 Closing
+  ok 11 tests\app.spec.ts:114:3 › API rejects missing features (424ms)
+[Gateway without Flask] [Mon Dec 21 22:51:46 2026] 127.0.0.1:53075 Accepted
+[Gateway without Flask] [Mon Dec 21 22:51:48 2026] Flask request failed: Failed to connect to 127.0.0.1 port 9 after 2183 ms: Couldn't connect to server
+[Gateway without Flask] [Mon Dec 21 22:51:48 2026] 127.0.0.1:53075 Closing
+[Gateway] [Mon Dec 21 22:51:48 2026] 127.0.0.1:53078 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:49] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:49 2026] 127.0.0.1:53078 Closing
+  ok 12 tests\app.spec.ts:121:1 › Flask being down turns predictions off until it is back (3.4s)
+[Gateway] [Mon Dec 21 22:51:50 2026] 127.0.0.1:53087 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:50] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:50 2026] 127.0.0.1:53087 Closing
+[Gateway without Flask] [Mon Dec 21 22:51:50 2026] 127.0.0.1:53090 Accepted
+[Gateway without Flask] [Mon Dec 21 22:51:52 2026] Flask request failed: Failed to connect to 127.0.0.1 port 9 after 2020 ms: Couldn't connect to server
+[Gateway without Flask] [Mon Dec 21 22:51:52 2026] 127.0.0.1:53090 Closing
+  ok 13 tests\app.spec.ts:140:1 › Flask going down during use shows an error (4.1s)
+[Gateway] [Mon Dec 21 22:51:54 2026] 127.0.0.1:53099 Accepted
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:54] "GET /research/health HTTP/1.1" 200 -
+[Gateway] [Mon Dec 21 22:51:54 2026] 127.0.0.1:53099 Closing
+[Flask] 127.0.0.1 - - [21/Dec/2026 22:51:55] "POST /predict HTTP/1.1" 200 -
+  ok 14 tests\app.spec.ts:153:1 › the original prediction form still works (2.1s)
+
+  14 passed (44.4s)

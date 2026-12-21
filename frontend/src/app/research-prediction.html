@@ -1,0 +1,170 @@
+<div class="workspace">
+  <section class="card" aria-labelledby="research-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">RESEARCH MODELS</p>
+        <h2 id="research-title">Predict with a research model</h2>
+        <p>Choose one of the trained models, then enter the flight details.</p>
+      </div>
+      <div class="actions">
+        <button class="sample-button" type="button" (click)="loadSample()" [disabled]="loading()">
+          Load sample
+        </button>
+        <button type="button" (click)="clear()" [disabled]="loading()">Clear</button>
+      </div>
+    </div>
+
+    @if (service() === 'unavailable') {
+      <div class="notice service-notice" role="alert">
+        <div>
+          <strong>Research models are unavailable</strong>
+          The research service could not be reached, so predictions are turned off.
+        </div>
+        <button type="button" (click)="checkService()">Try again</button>
+      </div>
+    }
+
+    <form (ngSubmit)="submit()">
+      <fieldset [disabled]="loading()">
+        <label class="model-select">
+          <span>Model</span>
+          <select
+            name="model"
+            [ngModel]="modelId()"
+            (ngModelChange)="modelId.set($event)"
+            [disabled]="service() !== 'ready'"
+          >
+            @for (model of models(); track model.id) {
+              <option [value]="model.id">
+                {{ modelName(model.id) }} ({{ model.delay_threshold_minutes }}-minute threshold)
+              </option>
+            } @empty {
+              <option value="">
+                {{ service() === 'checking' ? 'Loading models…' : 'No models available' }}
+              </option>
+            }
+          </select>
+        </label>
+
+        @if (selected(); as model) {
+          <p class="input-note">
+            Predicts whether the flight arrives at least {{ model.delay_threshold_minutes }} minutes
+            late. A delay is predicted when the probability reaches
+            {{ model.decision_threshold * 100 | number: '1.1-1' }}%.
+          </p>
+        }
+
+        <div class="grid">
+          @for (field of fields; track field.name) {
+            <label>
+              <span>{{ field.label }}</span>
+              @if (field.kind === 'number') {
+                <input
+                  type="number"
+                  step="any"
+                  [name]="field.name"
+                  [(ngModel)]="values[field.name]"
+                  (ngModelChange)="clearInvalid(field.name)"
+                  [attr.aria-invalid]="invalid().has(field.name)"
+                  placeholder="Enter a number"
+                />
+              } @else {
+                <input
+                  type="text"
+                  [name]="field.name"
+                  [(ngModel)]="values[field.name]"
+                  (ngModelChange)="clearInvalid(field.name)"
+                  [attr.aria-invalid]="invalid().has(field.name)"
+                  placeholder="Enter training-schema value"
+                />
+              }
+              @if (invalid().has(field.name)) {
+                <span class="field-error">
+                  {{ field.kind === 'number' ? 'Enter a number' : 'Enter a value' }}
+                </span>
+              }
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="submit-row">
+        @if (invalid().size) {
+          <p class="field-error" role="alert">
+            {{ invalid().size }} of {{ fields.length }} fields need a valid value.
+          </p>
+        } @else {
+          <p>All {{ fields.length }} fields are required.</p>
+        }
+        <button class="primary" type="submit" [disabled]="loading() || service() !== 'ready'">
+          {{ loading() ? 'Predicting…' : 'Predict delay →' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="sidebar">
+    <section class="card prediction-card" aria-live="polite" [attr.aria-busy]="loading()">
+      <p class="eyebrow">RESEARCH PREDICTION</p>
+
+      @if (loading()) {
+        <div class="empty-state">
+          <span class="result-symbol" aria-hidden="true">✈</span>
+          <h2>Running the model</h2>
+          <p>The first prediction with a model can take a little longer.</p>
+        </div>
+      } @else if (result(); as prediction) {
+        <div class="status" [class.delayed]="prediction.prediction === 1">
+          {{ prediction.prediction === 1 ? 'Delay predicted' : 'No delay predicted' }}
+        </div>
+        <h2 class="result-title">{{ prediction.label }}</h2>
+        <p class="muted">
+          Probability of a delay of {{ prediction.delay_threshold_minutes }}+ minutes
+        </p>
+
+        <div class="probability">
+          {{ prediction.delay_probability * 100 | number: '1.1-1' }}<span>%</span>
+        </div>
+        <div
+          class="probability-track"
+          role="progressbar"
+          aria-label="Estimated delay probability"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="prediction.delay_probability * 100"
+        >
+          <div
+            class="probability-fill"
+            [class.delayed]="prediction.prediction === 1"
+            [style.width.%]="prediction.delay_probability * 100"
+          ></div>
+        </div>
+        <div class="scale"><span>0%</span><span>100%</span></div>
+
+        <div class="model-row">
+          <span>Model</span><strong>{{ modelName(prediction.model) }}</strong>
+        </div>
+        <div class="model-row">
+          <span>Decision threshold</span>
+          <strong>{{ prediction.decision_threshold * 100 | number: '1.1-1' }}%</strong>
+        </div>
+
+        @if (prediction.unknown_categories.length) {
+          <p class="notice unknown">
+            <strong>Values not seen in training</strong>
+            {{ prediction.unknown_categories.join(', ') }}. The estimate may be less reliable.
+          </p>
+        }
+        <p class="disclaimer">{{ prediction.disclaimer }}</p>
+      } @else if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      } @else {
+        <div class="empty-state">
+          <span class="result-symbol" aria-hidden="true">✈</span>
+          <h2>No prediction yet</h2>
+          <p>Load the sample or enter a flight, then select Predict delay.</p>
+        </div>
+      }
+    </section>
+  </aside>
+</div>

@@ -6,6 +6,8 @@ import pandas as pd
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
+from research_inference import ArtifactError, InvalidRequest, ResearchInference
+
 BASE = Path(__file__).resolve().parent
 BUNDLE = joblib.load(BASE / "models/model_bundle.joblib")
 
@@ -21,19 +23,28 @@ LABELS = {
 
 app = Flask(__name__)
 
+RESEARCH = ResearchInference()
+
+FRONTEND_ORIGINS = [
+    "https://intizarhussainn14-byte.github.io",
+    "http://localhost:4200",
+    "http://127.0.0.1:4200",
+]
+
 # Allow the deployed Angular frontend and local development.
 CORS(
     app,
     resources={
         r"/predict": {
-            "origins": [
-                "https://intizarhussainn14-byte.github.io",
-                "http://localhost:4200",
-                "http://127.0.0.1:4200",
-            ],
+            "origins": FRONTEND_ORIGINS,
             "methods": ["POST", "OPTIONS"],
             "allow_headers": ["Content-Type"],
-        }
+        },
+        r"/research/.*": {
+            "origins": FRONTEND_ORIGINS,
+            "methods": ["GET", "POST", "OPTIONS"],
+            "allow_headers": ["Content-Type"],
+        },
     },
 )
 
@@ -108,6 +119,29 @@ def predict():
 
     except Exception:
         app.logger.exception("Prediction failed")
+        return jsonify(error="Prediction processing failed"), 500
+
+
+@app.get("/research/health")
+def research_health():
+    try:
+        return jsonify(RESEARCH.health())
+    except ArtifactError:
+        app.logger.exception("Research artifacts unavailable")
+        return jsonify(status="unavailable", error="Research models are unavailable"), 503
+
+
+@app.post("/research/predict")
+def research_predict():
+    try:
+        return jsonify(RESEARCH.predict(request.get_json(silent=True)))
+    except InvalidRequest as error:
+        return jsonify(error=str(error), **error.details), 400
+    except ArtifactError:
+        app.logger.exception("Research artifacts unavailable")
+        return jsonify(error="Research models are unavailable"), 503
+    except Exception:
+        app.logger.exception("Research prediction failed")
         return jsonify(error="Prediction processing failed"), 500
 
 
