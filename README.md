@@ -304,9 +304,9 @@ npm test
 
 The first four run on pushes and pull requests to `main`. None of them deploys to EC2, and `pages.yml` does not wait for the tests to pass.
 
-For which results exist on GitHub, see [docs/testing-and-evidence.md](docs/testing-and-evidence.md#not-yet-run-on-github).
+For recorded results, see [docs/testing-and-evidence.md](docs/testing-and-evidence.md#github-actions).
 
-The Vercel project deploys the `backend` folder separately. `backend/.vercelignore` is meant to leave the research models out of it; this has not been tested in a real deployment.
+The Vercel project deploys the `backend` folder separately. `backend/.vercelignore` leaves out the research models, which are too large for Vercel.
 
 ## Research results
 
