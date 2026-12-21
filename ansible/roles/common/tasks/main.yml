@@ -1,0 +1,41 @@
+# Installs what is missing. It does not upgrade packages, because a Docker upgrade restarts the app.
+- name: Install base packages
+  ansible.builtin.apt:
+    name: [ca-certificates, curl, rsync]
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+
+- name: Check whether the swap file is in use
+  ansible.builtin.command: swapon --show=NAME --noheadings
+  register: common_swap
+  check_mode: false
+  changed_when: false
+
+- name: Set up the swap file
+  when: swap_file not in common_swap.stdout_lines
+  block:
+    - name: Create the swap file
+      ansible.builtin.command:
+        cmd: "fallocate -l {{ swap_size }} {{ swap_file }}"
+        creates: "{{ swap_file }}"
+
+    - name: Restrict the swap file to root
+      ansible.builtin.file:
+        path: "{{ swap_file }}"
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Format and enable the swap file
+      ansible.builtin.shell: >-
+        [ "$(blkid -p -s TYPE -o value {{ swap_file }})" = swap ] || mkswap {{ swap_file }};
+        swapon {{ swap_file }}
+      changed_when: true
+
+- name: Enable the swap file at boot
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: "^{{ swap_file }}\\s"
+    line: "{{ swap_file }} none swap sw 0 0"
+    backup: true

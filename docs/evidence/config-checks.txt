@@ -1,0 +1,55 @@
+Test:        Workflow, Compose, PHP and Ansible syntax checks
+Started:     2026-12-21 17:52:56 UTC
+Duration:    7 s
+Folder:      repository root
+Command:     see each check below
+Exit status: 0
+
+----- output -----
+$ parse all workflow, Compose and Ansible YAML files
+valid YAML .github/workflows/ci.yml | jobs: backend, frontend, docker
+valid YAML .github/workflows/e2e.yml | jobs: e2e
+valid YAML .github/workflows/frontend.yml | jobs: frontend
+valid YAML .github/workflows/pages.yml | jobs: deploy
+valid YAML .github/workflows/php-gateway.yml | jobs: gateway
+valid YAML ansible/compose.yaml 
+valid YAML ansible/inventory/group_vars/flight_delay.yml 
+valid YAML ansible/inventory/hosts.yml 
+valid YAML ansible/requirements.yml 
+valid YAML ansible/roles/app/tasks/main.yml 
+valid YAML ansible/roles/common/tasks/main.yml 
+valid YAML ansible/roles/docker/tasks/main.yml 
+valid YAML ansible/roles/preflight/tasks/main.yml 
+valid YAML ansible/roles/verify/tasks/main.yml 
+valid YAML ansible/site.yml 
+valid YAML compose.aws.yaml 
+valid YAML compose.yaml 
+OK
+
+$ php -l gateway/public/index.php
+No syntax errors detected in gateway/public/index.php
+OK
+
+$ php -l gateway/src/Gateway.php
+No syntax errors detected in gateway/src/Gateway.php
+OK
+
+$ php -l gateway/tests/run.php
+No syntax errors detected in gateway/tests/run.php
+OK
+
+$ php -l gateway/tests/flask_stub.php
+No syntax errors detected in gateway/tests/flask_stub.php
+OK
+
+$ docker compose config --quiet
+OK
+
+$ docker compose -f compose.yaml -f compose.aws.yaml config --quiet
+OK
+
+$ docker compose -f ansible/compose.yaml run --rm ansible ansible-playbook site.yml --syntax-check   (does not contact the server)
+
+playbook: site.yml
+OK
+

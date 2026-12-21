@@ -1,0 +1,2 @@
+# The research models are too large for Vercel; they run in Docker/AWS only.
+/models/research/

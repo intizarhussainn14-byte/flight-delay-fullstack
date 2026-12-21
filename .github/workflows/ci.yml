@@ -86,25 +86,34 @@ jobs:
       - name: Show container status
         run: docker compose ps
 
-      - name: Check backend health
-        run: curl --fail --silent --show-error http://localhost:5000/health
+      - name: Check that Flask is not published
+        run: test -z "$(docker compose port backend 5000 2>/dev/null | grep -v ':0$')"
 
-      - name: Check a prediction through the backend
-        run: >
-          curl --fail --silent --show-error -X POST http://localhost:5000/predict
-          -H "Content-Type: application/json"
-          --data-binary @backend/test_payload.json
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.0'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
 
-      - name: Check frontend and its proxy to the backend
+      - name: Install Playwright
+        run: npm ci
+        working-directory: e2e
+
+      # Uses the runner's Chrome to test every model through Nginx, PHP and Flask.
+      - name: Run browser tests against the containers
+        run: npm test
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: http://localhost:4200
+
+      - name: Check that stopping Flask gives a clear error
         run: |
-          for i in $(seq 1 30); do
-            curl --fail --silent http://localhost:4200/ > /dev/null && break
-            sleep 5
-          done
-          curl --fail --silent --show-error http://localhost:4200/ > /dev/null
-          curl --fail --silent --show-error -X POST http://localhost:4200/api/predict \
-            -H "Content-Type: application/json" \
-            --data-binary @backend/test_payload.json
+          docker compose stop backend
+          status=$(curl --silent --output body.json --write-out '%{http_code}' http://localhost:4200/research/health)
+          cat body.json
+          test "$status" = 503
+          grep --quiet 'Prediction service is unavailable' body.json
 
       - name: Show logs on failure
         if: failure()

@@ -55,6 +55,7 @@
   font-weight: 600;
   background: white;
 }
+.research-link { margin-left: auto; color: #175fe7; text-decoration: none; }
 
 .hero {
   padding: 52px 0 38px;
@@ -275,6 +276,7 @@ footer {
 
 @media (max-width: 520px) {
   .shell { padding: 0 16px; }
+  .topbar { flex-wrap: wrap; padding: 16px 0; }
   .grid { grid-template-columns: 1fr; }
   .card { padding: 20px; }
   .badge { font-size: 10px; }

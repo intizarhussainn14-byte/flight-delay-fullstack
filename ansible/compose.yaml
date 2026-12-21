@@ -1,0 +1,23 @@
+# Runs Ansible in Docker. See README.md for the commands.
+name: flight-delay-ansible
+
+services:
+  ansible:
+    build: .
+    working_dir: /repo/ansible
+    environment:
+      # Named explicitly: Ansible ignores ansible.cfg in a folder everyone can write to.
+      ANSIBLE_CONFIG: /repo/ansible/ansible.cfg
+    volumes:
+      # Read-only: Ansible cannot change the project.
+      - ..:/repo:ro
+      - ./inventory/known_hosts:/etc/ssh/ssh_known_hosts:ro
+    tmpfs:
+      - /root/.ssh:mode=0700
+    secrets:
+      - ssh_key
+
+secrets:
+  ssh_key:
+    # The private key stays outside the repository. Set SSH_KEY if yours is elsewhere.
+    file: ${SSH_KEY:-${USERPROFILE:-}/.ssh/flight-delay-deployment}

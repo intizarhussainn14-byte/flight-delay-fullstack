@@ -1,0 +1,53 @@
+# Read-only checks. Nothing else runs unless all of them pass, also in check mode.
+- name: Get a token for the EC2 metadata service
+  ansible.builtin.uri:
+    url: http://169.254.169.254/latest/api/token
+    method: PUT
+    headers:
+      X-aws-ec2-metadata-token-ttl-seconds: "60"
+    return_content: true
+  register: preflight_token
+  check_mode: false
+  changed_when: false
+  no_log: true
+
+- name: Read the EC2 instance ID
+  ansible.builtin.uri:
+    url: http://169.254.169.254/latest/meta-data/instance-id
+    headers:
+      X-aws-ec2-metadata-token: "{{ preflight_token.content }}"
+    return_content: true
+  register: preflight_instance
+  check_mode: false
+  no_log: true
+
+- name: Stop unless this is the intended server
+  ansible.builtin.assert:
+    that:
+      - ansible_play_hosts_all | length == 1
+      - preflight_instance.content == ec2_instance_id
+      - ansible_facts['distribution'] == 'Ubuntu'
+      - ansible_facts['distribution_version'] == '24.04'
+      - ansible_facts['architecture'] == 'x86_64'
+    success_msg: "Target is {{ preflight_instance.content }}"
+    fail_msg: "Wrong target: {{ preflight_instance.content }}"
+
+- name: Hash the local model files
+  ansible.builtin.stat:
+    path: "{{ app_source }}/backend/{{ item.key }}"
+    checksum_algorithm: sha256
+    get_mime: false
+  loop: "{{ app_model_hashes | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: preflight_models
+  delegate_to: localhost
+  become: false
+
+- name: Stop unless the local models are the approved ones
+  ansible.builtin.assert:
+    that: item.stat.exists and item.stat.checksum == item.item.value
+    quiet: true
+  loop: "{{ preflight_models.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
